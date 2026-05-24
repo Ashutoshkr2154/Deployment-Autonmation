@@ -1,0 +1,25 @@
+{
+  "family": "chatgpt-clone-frontend-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::471112700629:role/chatgpt-clone-ecs-execution-role",
+  "containerDefinitions": [{
+    "name": "frontend",
+    "image": "471112700629.dkr.ecr.ap-south-1.amazonaws.com/chatgpt-clone-frontend:latest",
+    "essential": true,
+    "portMappings": [{"containerPort": 3000, "protocol": "tcp"}],
+    "environment": [
+      {"name": "NEXT_PUBLIC_API_URL", "value": "http://chatgpt-clone-alb-593272492.ap-south-1.elb.amazonaws.com"}
+    ],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/chatgpt-clone/frontend",
+        "awslogs-region": "ap-south-1",
+        "awslogs-stream-prefix": "frontend"
+      }
+    }
+  }]
+}

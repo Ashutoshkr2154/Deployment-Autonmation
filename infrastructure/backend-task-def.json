@@ -1,0 +1,35 @@
+{
+  "family": "chatgpt-clone-backend-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::471112700629:role/chatgpt-clone-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::471112700629:role/chatgpt-clone-backend-task-role",
+  "containerDefinitions": [{
+    "name": "backend",
+    "image": "471112700629.dkr.ecr.ap-south-1.amazonaws.com/chatgpt-clone-backend:latest",
+    "essential": true,
+    "portMappings": [{"containerPort": 8000, "protocol": "tcp"}],
+    "environment": [
+      {"name": "OPENAI_API_KEY", "value": ""},
+      {"name": "MONGODB_URI", "value": ""},
+      {"name": "MONGODB_DB_NAME", "value": "chatapp"},
+      {"name": "REDIS_URL", "value": "redis://chatgpt-clone-redis.ft0xzu.0001.aps1.cache.amazonaws.com:6379"},
+      {"name": "ALLOWED_ORIGINS", "value": "http://chatgpt-clone-alb-593272492.ap-south-1.elb.amazonaws.com"},
+      {"name": "UPLOAD_DIR", "value": "uploads"},
+      {"name": "MAX_FILE_SIZE_MB", "value": "25"},
+      {"name": "AWS_REGION", "value": "ap-south-1"},
+      {"name": "ENVIRONMENT", "value": "production"},
+      {"name": "LOG_LEVEL", "value": "INFO"}
+    ],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/chatgpt-clone/backend",
+        "awslogs-region": "ap-south-1",
+        "awslogs-stream-prefix": "backend"
+      }
+    }
+  }]
+}

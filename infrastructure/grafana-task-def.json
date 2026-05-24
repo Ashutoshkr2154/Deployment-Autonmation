@@ -1,0 +1,31 @@
+{
+  "family": "chatgpt-clone-grafana-task",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "256",
+  "memory": "512",
+  "executionRoleArn": "arn:aws:iam::471112700629:role/chatgpt-clone-ecs-execution-role",
+  "taskRoleArn": "arn:aws:iam::471112700629:role/chatgpt-clone-grafana-task-role",
+  "containerDefinitions": [{
+    "name": "grafana",
+    "image": "471112700629.dkr.ecr.ap-south-1.amazonaws.com/chatgpt-clone-grafana:latest",
+    "essential": true,
+    "portMappings": [{"containerPort": 3001, "protocol": "tcp"}],
+    "environment": [
+      {"name": "GF_SERVER_HTTP_PORT", "value": "3001"},
+      {"name": "GF_SERVER_ROOT_URL", "value": "http://chatgpt-clone-alb-593272492.ap-south-1.elb.amazonaws.com/grafana"},
+      {"name": "GF_SERVER_SERVE_FROM_SUB_PATH", "value": "true"},
+      {"name": "GF_SECURITY_ADMIN_USER", "value": "admin"},
+      {"name": "GF_SECURITY_ADMIN_PASSWORD", "value": "admin"},
+      {"name": "AWS_REGION", "value": "ap-south-1"}
+    ],
+    "logConfiguration": {
+      "logDriver": "awslogs",
+      "options": {
+        "awslogs-group": "/ecs/chatgpt-clone/grafana",
+        "awslogs-region": "ap-south-1",
+        "awslogs-stream-prefix": "grafana"
+      }
+    }
+  }]
+}

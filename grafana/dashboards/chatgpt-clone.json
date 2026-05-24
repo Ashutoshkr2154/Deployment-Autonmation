@@ -1,0 +1,688 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "Application Overview",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["sum"] } },
+      "title": "Total Requests",
+      "type": "stat",
+      "targets": [{
+        "namespace": "ChatGPTClone",
+        "metricName": "RequestCount",
+        "statistics": ["Sum"],
+        "dimensions": { "Environment": ["production"] },
+        "period": "",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 500 }, { "color": "red", "value": 1000 }] },
+          "unit": "ms"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 4, "y": 1 },
+      "id": 2,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["mean"] } },
+      "title": "Avg Latency",
+      "type": "stat",
+      "targets": [{
+        "namespace": "ChatGPTClone",
+        "metricName": "RequestLatency",
+        "statistics": ["Average"],
+        "dimensions": { "Environment": ["production"] },
+        "period": "",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "red", "value": 1 }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 8, "y": 1 },
+      "id": 3,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["sum"] } },
+      "title": "5xx Errors",
+      "type": "stat",
+      "targets": [{
+        "namespace": "ChatGPTClone",
+        "metricName": "5xxErrors",
+        "statistics": ["Sum"],
+        "dimensions": { "Environment": ["production"] },
+        "period": "",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 12, "y": 1 },
+      "id": 4,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["sum"] } },
+      "title": "Conversations Created",
+      "type": "stat",
+      "targets": [{
+        "namespace": "ChatGPTClone",
+        "metricName": "Conversation_Events",
+        "statistics": ["Sum"],
+        "dimensions": { "Environment": ["production"], "Event": ["created"] },
+        "period": "",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "blue", "value": null }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 16, "y": 1 },
+      "id": 5,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["sum"] } },
+      "title": "Files Uploaded",
+      "type": "stat",
+      "targets": [{
+        "namespace": "ChatGPTClone",
+        "metricName": "FileUpload_Count",
+        "statistics": ["Sum"],
+        "dimensions": { "Environment": ["production"] },
+        "period": "",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": {
+        "defaults": {
+          "color": { "mode": "thresholds" },
+          "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 50 }, { "color": "red", "value": 80 }] },
+          "unit": "percent"
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 20, "y": 1 },
+      "id": 6,
+      "options": { "colorMode": "background", "graphMode": "area", "reduceOptions": { "calcs": ["mean"] } },
+      "title": "Cache Hit Rate",
+      "type": "stat",
+      "targets": [
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "Cache_Hits",
+          "statistics": ["Sum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "",
+          "region": "default",
+          "id": "hits"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "Cache_Misses",
+          "statistics": ["Sum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "",
+          "region": "default",
+          "id": "misses"
+        },
+        {
+          "id": "rate",
+          "expression": "(hits / (hits + misses)) * 100",
+          "type": "math"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 101,
+      "title": "Request Metrics",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 6 },
+      "id": 10,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } },
+      "title": "Request Rate (per minute)",
+      "type": "timeseries",
+      "targets": [{
+        "namespace": "ChatGPTClone",
+        "metricName": "RequestCount",
+        "statistics": ["Sum"],
+        "dimensions": { "Environment": ["production"] },
+        "period": "60",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 6 },
+      "id": 11,
+      "options": { "tooltip": { "mode": "multi" }, "legend": { "displayMode": "table", "placement": "bottom" } },
+      "title": "Request Latency (p50 / p90 / p99)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "RequestLatency",
+          "statistics": ["p50"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "p50"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "RequestLatency",
+          "statistics": ["p90"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "p90"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "RequestLatency",
+          "statistics": ["p99"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "p99"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "id": 12,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "Error Rate (4xx vs 5xx)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "4xxErrors",
+          "statistics": ["Sum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "4xx"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "5xxErrors",
+          "statistics": ["Sum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "5xx"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "id": 13,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "Request Latency by Endpoint",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "RequestLatency",
+          "statistics": ["Average"],
+          "dimensions": { "Environment": ["production"], "Path": ["/api/chat/send"] },
+          "period": "60",
+          "region": "default",
+          "alias": "POST /api/chat/send"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "RequestLatency",
+          "statistics": ["Average"],
+          "dimensions": { "Environment": ["production"], "Path": ["/api/chat/conversations"] },
+          "period": "60",
+          "region": "default",
+          "alias": "GET /api/chat/conversations"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "RequestLatency",
+          "statistics": ["Average"],
+          "dimensions": { "Environment": ["production"], "Path": ["/api/files/{id}"] },
+          "period": "60",
+          "region": "default",
+          "alias": "GET /api/files/{id}"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
+      "id": 102,
+      "title": "OpenAI Metrics",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 23 },
+      "id": 20,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "OpenAI API Latency",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "OpenAI_Latency",
+          "statistics": ["Average"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Average"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "OpenAI_Latency",
+          "statistics": ["p95"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "p95"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "OpenAI_Latency",
+          "statistics": ["Maximum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Max"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 23 },
+      "id": 21,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "OpenAI Token Usage",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "OpenAI_PromptTokens",
+          "statistics": ["Sum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "300",
+          "region": "default",
+          "alias": "Prompt Tokens"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "OpenAI_CompletionTokens",
+          "statistics": ["Sum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "300",
+          "region": "default",
+          "alias": "Completion Tokens"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 31 },
+      "id": 22,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "OpenAI Calls & Errors",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "OpenAI_CallCount",
+          "statistics": ["Sum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Calls"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "OpenAI_Errors",
+          "statistics": ["Sum"],
+          "dimensions": { "Environment": ["production"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Errors"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "ms" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 31 },
+      "id": 23,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "Database Latency by Operation",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "DB_Latency",
+          "statistics": ["Average"],
+          "dimensions": { "Environment": ["production"], "Operation": ["save_conversation"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Save Conversation"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "DB_Latency",
+          "statistics": ["Average"],
+          "dimensions": { "Environment": ["production"], "Operation": ["list_conversations"] },
+          "period": "60",
+          "region": "default",
+          "alias": "List Conversations"
+        },
+        {
+          "namespace": "ChatGPTClone",
+          "metricName": "DB_Latency",
+          "statistics": ["Average"],
+          "dimensions": { "Environment": ["production"], "Operation": ["get_conversation"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Get Conversation"
+        }
+      ]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 39 },
+      "id": 103,
+      "title": "File Upload Metrics",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 40 },
+      "id": 30,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "File Uploads Over Time",
+      "type": "timeseries",
+      "targets": [{
+        "namespace": "ChatGPTClone",
+        "metricName": "FileUpload_Count",
+        "statistics": ["Sum"],
+        "dimensions": { "Environment": ["production"] },
+        "period": "300",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 40 },
+      "id": 31,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "Upload Volume (bytes)",
+      "type": "timeseries",
+      "targets": [{
+        "namespace": "ChatGPTClone",
+        "metricName": "FileUpload_TotalBytes",
+        "statistics": ["Sum"],
+        "dimensions": { "Environment": ["production"] },
+        "period": "300",
+        "region": "default"
+      }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 48 },
+      "id": 104,
+      "title": "ECS Server Metrics (Container Insights)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 49 },
+      "id": 40,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "ECS CPU Utilization",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "AWS/ECS",
+          "metricName": "CPUUtilization",
+          "statistics": ["Average"],
+          "dimensions": { "ClusterName": ["chatgpt-clone-cluster"], "ServiceName": ["chatgpt-clone-backend-service"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Backend CPU"
+        },
+        {
+          "namespace": "AWS/ECS",
+          "metricName": "CPUUtilization",
+          "statistics": ["Average"],
+          "dimensions": { "ClusterName": ["chatgpt-clone-cluster"], "ServiceName": ["chatgpt-clone-frontend-service"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Frontend CPU"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 49 },
+      "id": 41,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "ECS Memory Utilization",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "AWS/ECS",
+          "metricName": "MemoryUtilization",
+          "statistics": ["Average"],
+          "dimensions": { "ClusterName": ["chatgpt-clone-cluster"], "ServiceName": ["chatgpt-clone-backend-service"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Backend Memory"
+        },
+        {
+          "namespace": "AWS/ECS",
+          "metricName": "MemoryUtilization",
+          "statistics": ["Average"],
+          "dimensions": { "ClusterName": ["chatgpt-clone-cluster"], "ServiceName": ["chatgpt-clone-frontend-service"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Frontend Memory"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 57 },
+      "id": 42,
+      "options": { "tooltip": { "mode": "multi" } },
+      "title": "ECS Running Task Count",
+      "type": "timeseries",
+      "targets": [
+        {
+          "namespace": "ECS/ContainerInsights",
+          "metricName": "RunningTaskCount",
+          "statistics": ["Average"],
+          "dimensions": { "ClusterName": ["chatgpt-clone-cluster"], "ServiceName": ["chatgpt-clone-backend-service"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Backend Tasks"
+        },
+        {
+          "namespace": "ECS/ContainerInsights",
+          "metricName": "RunningTaskCount",
+          "statistics": ["Average"],
+          "dimensions": { "ClusterName": ["chatgpt-clone-cluster"], "ServiceName": ["chatgpt-clone-frontend-service"] },
+          "period": "60",
+          "region": "default",
+          "alias": "Frontend Tasks"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 57 },
+      "id": 43,
+      "title": "ALB Request Count",
+      "type": "timeseries",
+      "targets": [{
+        "namespace": "AWS/ApplicationELB",
+        "metricName": "RequestCount",
+        "statistics": ["Sum"],
+        "dimensions": { "LoadBalancer": ["chatgpt-clone-alb"] },
+        "period": "60",
+        "region": "default",
+        "alias": "ALB Requests"
+      }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 65 },
+      "id": 105,
+      "title": "ElastiCache Redis Metrics",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "percent", "min": 0, "max": 100 } },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 66 },
+      "id": 50,
+      "title": "Redis CPU Utilization",
+      "type": "timeseries",
+      "targets": [{
+        "namespace": "AWS/ElastiCache",
+        "metricName": "CPUUtilization",
+        "statistics": ["Average"],
+        "dimensions": { "CacheClusterId": ["chatgpt-clone-redis"] },
+        "period": "60",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 66 },
+      "id": 51,
+      "title": "Redis Memory Used",
+      "type": "timeseries",
+      "targets": [{
+        "namespace": "AWS/ElastiCache",
+        "metricName": "BytesUsedForCache",
+        "statistics": ["Average"],
+        "dimensions": { "CacheClusterId": ["chatgpt-clone-redis"] },
+        "period": "60",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 66 },
+      "id": 52,
+      "title": "Redis Connections",
+      "type": "timeseries",
+      "targets": [{
+        "namespace": "AWS/ElastiCache",
+        "metricName": "CurrConnections",
+        "statistics": ["Average"],
+        "dimensions": { "CacheClusterId": ["chatgpt-clone-redis"] },
+        "period": "60",
+        "region": "default"
+      }]
+    },
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 74 },
+      "id": 106,
+      "title": "Application Logs (CloudWatch Logs Insights)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 75 },
+      "id": 60,
+      "title": "Recent Error Logs",
+      "type": "logs",
+      "targets": [{
+        "queryMode": "Logs",
+        "logGroups": [{ "arn": "", "name": "/ecs/chatgpt-clone/backend" }],
+        "expression": "fields @timestamp, @message\n| filter level = 'ERROR'\n| sort @timestamp desc\n| limit 50",
+        "region": "default"
+      }]
+    },
+    {
+      "datasource": { "type": "cloudwatch", "uid": "cloudwatch" },
+      "gridPos": { "h": 10, "w": 24, "x": 0, "y": 85 },
+      "id": 61,
+      "title": "Slow Requests (>2s)",
+      "type": "logs",
+      "targets": [{
+        "queryMode": "Logs",
+        "logGroups": [{ "arn": "", "name": "/ecs/chatgpt-clone/backend" }],
+        "expression": "fields @timestamp, method, path, status_code, duration_ms\n| filter duration_ms > 2000\n| sort @timestamp desc\n| limit 50",
+        "region": "default"
+      }]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["chatgpt-clone", "ecs", "cloudwatch"],
+  "templating": { "list": [] },
+  "time": { "from": "now-6h", "to": "now" },
+  "timepicker": {},
+  "timezone": "",
+  "title": "ChatGPT Clone - Application & Server Metrics",
+  "uid": "chatgpt-clone-main",
+  "version": 1
+}

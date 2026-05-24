@@ -1,0 +1,215 @@
+name: Build & Deploy to AWS ECS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-south-1
+  ECS_CLUSTER: chatgpt-clone-cluster
+  BACKEND_ECR_REPO: chatgpt-clone-backend
+  FRONTEND_ECR_REPO: chatgpt-clone-frontend
+  GRAFANA_ECR_REPO: chatgpt-clone-grafana
+  BACKEND_SERVICE: chatgpt-clone-backend-service
+  FRONTEND_SERVICE: chatgpt-clone-frontend-service
+  GRAFANA_SERVICE: chatgpt-clone-grafana-service
+  BACKEND_TASK_FAMILY: chatgpt-clone-backend-task
+  FRONTEND_TASK_FAMILY: chatgpt-clone-frontend-task
+  GRAFANA_TASK_FAMILY: chatgpt-clone-grafana-task
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-deploy-backend:
+    name: Build & Deploy Backend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push backend image
+        id: build-backend
+        env:
+          ECR_REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -t $ECR_REGISTRY/$BACKEND_ECR_REPO:$IMAGE_TAG -t $ECR_REGISTRY/$BACKEND_ECR_REPO:latest ./backend
+          docker push $ECR_REGISTRY/$BACKEND_ECR_REPO:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$BACKEND_ECR_REPO:latest
+          echo "image=$ECR_REGISTRY/$BACKEND_ECR_REPO:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Download current backend task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition $BACKEND_TASK_FAMILY \
+            --query 'taskDefinition' \
+            --output json > backend-task-def.json
+          # Remove fields that can't be used in register-task-definition
+          python3 -c "
+          import json
+          with open('backend-task-def.json') as f:
+              td = json.load(f)
+          for key in ['taskDefinitionArn','revision','status','requiresAttributes','compatibilities','registeredAt','registeredBy']:
+              td.pop(key, None)
+          with open('backend-task-def.json','w') as f:
+              json.dump(td, f, indent=2)
+          "
+
+      - name: Update backend task definition with new image
+        id: backend-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: backend-task-def.json
+          container-name: backend
+          image: ${{ steps.build-backend.outputs.image }}
+
+      - name: Deploy backend to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.backend-task-def.outputs.task-definition }}
+          service: ${{ env.BACKEND_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+  build-and-deploy-frontend:
+    name: Build & Deploy Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push frontend image
+        id: build-frontend
+        env:
+          ECR_REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            --build-arg NEXT_PUBLIC_API_URL=${{ secrets.ALB_URL }} \
+            -t $ECR_REGISTRY/$FRONTEND_ECR_REPO:$IMAGE_TAG \
+            -t $ECR_REGISTRY/$FRONTEND_ECR_REPO:latest \
+            ./frontend
+          docker push $ECR_REGISTRY/$FRONTEND_ECR_REPO:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$FRONTEND_ECR_REPO:latest
+          echo "image=$ECR_REGISTRY/$FRONTEND_ECR_REPO:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Download current frontend task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition $FRONTEND_TASK_FAMILY \
+            --query 'taskDefinition' \
+            --output json > frontend-task-def.json
+          python3 -c "
+          import json
+          with open('frontend-task-def.json') as f:
+              td = json.load(f)
+          for key in ['taskDefinitionArn','revision','status','requiresAttributes','compatibilities','registeredAt','registeredBy']:
+              td.pop(key, None)
+          with open('frontend-task-def.json','w') as f:
+              json.dump(td, f, indent=2)
+          "
+
+      - name: Update frontend task definition with new image
+        id: frontend-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: frontend-task-def.json
+          container-name: frontend
+          image: ${{ steps.build-frontend.outputs.image }}
+
+      - name: Deploy frontend to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.frontend-task-def.outputs.task-definition }}
+          service: ${{ env.FRONTEND_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
+
+  build-and-deploy-grafana:
+    name: Build & Deploy Grafana
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login to Amazon ECR
+        id: ecr-login
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build, tag, and push Grafana image
+        id: build-grafana
+        env:
+          ECR_REGISTRY: ${{ steps.ecr-login.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            -t $ECR_REGISTRY/$GRAFANA_ECR_REPO:$IMAGE_TAG \
+            -t $ECR_REGISTRY/$GRAFANA_ECR_REPO:latest \
+            ./grafana
+          docker push $ECR_REGISTRY/$GRAFANA_ECR_REPO:$IMAGE_TAG
+          docker push $ECR_REGISTRY/$GRAFANA_ECR_REPO:latest
+          echo "image=$ECR_REGISTRY/$GRAFANA_ECR_REPO:$IMAGE_TAG" >> $GITHUB_OUTPUT
+
+      - name: Download current Grafana task definition
+        run: |
+          aws ecs describe-task-definition \
+            --task-definition $GRAFANA_TASK_FAMILY \
+            --query 'taskDefinition' \
+            --output json > grafana-task-def.json
+          python3 -c "
+          import json
+          with open('grafana-task-def.json') as f:
+              td = json.load(f)
+          for key in ['taskDefinitionArn','revision','status','requiresAttributes','compatibilities','registeredAt','registeredBy']:
+              td.pop(key, None)
+          with open('grafana-task-def.json','w') as f:
+              json.dump(td, f, indent=2)
+          "
+
+      - name: Update Grafana task definition with new image
+        id: grafana-task-def
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: grafana-task-def.json
+          container-name: grafana
+          image: ${{ steps.build-grafana.outputs.image }}
+
+      - name: Deploy Grafana to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.grafana-task-def.outputs.task-definition }}
+          service: ${{ env.GRAFANA_SERVICE }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          wait-for-service-stability: true
